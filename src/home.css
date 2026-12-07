@@ -140,7 +140,3 @@ html.lz-cursor-on [data-lz-cursor] { cursor: none; }
   .lz-header.is-hidden { transform: none; }
   .lz-sticker { cursor: default; }
 }
-
-/* Tant que l'ancien code n'est pas retiré des réglages Webflow : fond de la maquette, pas de curseur étoile. */
-body { background-color: #ede9e1; }
-.tld-cursor, .h4-cur, .tld-collect-bar { display: none !important; }

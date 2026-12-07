@@ -8,7 +8,6 @@ import { services } from './modules/services.js';
 import { reveals } from './modules/reveals.js';
 import { footer } from './modules/footer.js';
 import { gestures } from './modules/gestures.js';
-import { legacy } from './modules/legacy.js';
 
 window.LZ = true; // signale au filet de sécurité du <head> que le script est bien chargé
 if (reduce) root.classList.add('lz-reduce');
@@ -18,9 +17,7 @@ function safe(fn) {
 }
 
 function start() {
-  safe(legacy);
   initSmoothScroll();
-  if (window.lzLenis) safe(legacy); // re-passe une fois notre Lenis créé
   safe(header);
   safe(cursor);
   safe(gestures);
