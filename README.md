@@ -17,27 +17,26 @@ les animations et les états que le Designer ne sait pas exprimer. Le tout est s
 | `src/modules/reveals.js` | Apparitions par attributs (voir plus bas) |
 | `src/modules/footer.js` | Bandeau clients sans fin (scroll = accélère, glisser = élan), logotype géant |
 | `src/modules/gestures.js` | Sticker à décoller et lancer, boutons magnétiques |
+| `src/modules/legacy.js` | Neutralise l'ancien code resté dans les réglages Webflow |
 | `src/home.css` | États de départ, curseur, états actifs des services, survols |
 
 `dist/home.min.js` et `dist/home.min.css` sont générés par `npm run build`.
 
-## Dans Webflow (page d'accueil → Settings → Custom code)
+## Dans Webflow
 
-**Head**
+Le code est chargé par deux embeds de la page d'accueil (classe `lz-code`, masqués), parce que l'API
+n'a pas accès aux réglages « Custom code » de la page :
 
-```html
-<script>document.documentElement.classList.add('lz-js');setTimeout(function(){if(!window.LZ)document.documentElement.classList.add('lz-fallback')},3500);</script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@<COMMIT>/dist/home.min.css">
-```
+- **premier enfant de `.lz-page`** : pose `html.lz-js` (états de départ masqués), filet de sécurité
+  (`html.lz-fallback` si le script ne répond pas en 3,5 s) et lien vers `dist/home.min.css` ;
+- **dernier enfant de `.lz-page`** : `<script src=".../dist/home.min.js">`.
 
-**Before `</body>`**
+Les deux liens pointent sur un hash de commit jsDelivr :
+`https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@<COMMIT>/dist/home.min.css` (et `.js`).
 
-```html
-<script src="https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@<COMMIT>/dist/home.min.js"></script>
-```
-
-La première ligne du head masque les éléments animés avant le chargement du script ; si le script ne
-répond pas en 3,5 s, tout redevient visible.
+À supprimer à la main dans Webflow (ancien code, encore présent) : Page d'accueil → Settings → Custom code
+(Head **et** Before `</body>`), et Site settings → Custom code → Footer. En attendant, `legacy.js` neutralise
+l'ancien Lenis et les anciens curseurs, et `home.css` rétablit le fond de la maquette.
 
 ## Attributs
 
@@ -55,5 +54,5 @@ Mouvement réduit (`prefers-reduced-motion`) : pas de scroll fluide, pas de dép
 ## Modifier
 
 1. Modifier `src/`, puis `npm install` (une fois) et `npm run build`.
-2. Commit + push, puis remplacer `<COMMIT>` par le nouveau hash dans les deux liens Webflow et publier.
+2. Commit + push, puis remplacer `<COMMIT>` par le nouveau hash dans les deux embeds `lz-code` et publier.
    On évite `@branche` en production (jsDelivr la garde en cache jusqu'à 12 h).
