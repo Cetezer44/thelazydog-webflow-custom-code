@@ -1,73 +1,59 @@
-# The Lazy Dog — custom code Webflow
+# The Lazy Dog — code des animations Webflow (v5)
 
-Code JavaScript du site Webflow **The Lazy Dog**, servi par [jsDelivr](https://www.jsdelivr.com/) depuis ce repo.
+Repartie de zéro le 7 décembre 2026 pour la nouvelle maquette Figma « Homepage » (node 107:248).
+La mise en page est entièrement dans le Designer Webflow (classes natives `lz-*`) ; ce repo ne contient que
+les animations et les états que le Designer ne sait pas exprimer. Le tout est servi par jsDelivr.
 
-## Ce que contient le repo
+## Fichiers
 
-| Fichier | Rôle | Où il est appelé |
-|---|---|---|
-| `src/home/loader.js` | Loader « THE LAZY DOG » (Step 0 → 5), clignement de l'œil, révélation du H1 ligne par ligne, entrée de la navigation | Page d'accueil |
-| `src/home/stickers.js` | Stickers du hero : chute avec gravité (Matter.js) dans le premier écran, showreel en obstacle, poussés par la souris au survol (tap = saut sur mobile). Au scroll ils sont éjectés par les côtés et ne retombent qu'en revenant tout en haut | Page d'accueil |
-| `src/home/eye.js` | Logo œil du header : l'image du sprite change selon la position du curseur | Page d'accueil |
-| `src/home/showreel.js` | Showreel en boucle, curseur play/pause au survol, clic = lecture/pause | Page d'accueil |
-| `src/home/words.js` | Texte qui s'écrit mot par mot quand il entre dans l'écran (`[data-words]`) | Page d'accueil |
-| `src/home/reveal.js` | Apparition par un masque de haut en bas (`[data-reveal]`) | Page d'accueil |
-| `src/home/reel-grow.js` | Showreel carré au départ qui grandit au scroll jusqu'à 70 % de la largeur en 16:9 (`[data-grow]`) | Page d'accueil |
-| `src/home/build-section.js` | Section jaune : le fond se construit de bas en haut puis le texte s'écrit ; au survol d'une catégorie, le fond devient l'image de la catégorie (`[data-build]`, `[data-hover-cat][data-image]`) | Page d'accueil |
-| `src/home/snap.js` | Ancres de scroll douces entre les sections `[data-snap]` (premier écran -> projets -> section jaune) | Page d'accueil |
-| `src/home/collect.js` | Stickers à collectionner (`[data-collect]`) : noir et blanc à 30 %, couleur au clic, barre en bas à gauche (`[data-collect-bar]`), écran final glass (`[data-collect-final]`) | Page d'accueil |
-| `src/home/services.js` | Services en colonnes épinglées : remplissage au scroll, vidéo au survol (`[data-services]`) | Page d'accueil |
-| `src/home/projects.js` | Projets épinglés : fond en 4 colonnes qui se remplissent au scroll, le projet change quand la colonne est pleine (`[data-projects]`) | Page d'accueil |
-| `src/home/parallax.js` | Parallax au scroll : image dans son cadre (`[data-parallax]`) et décalage des cartes projets (`[data-speeds]`, `[data-speed]`) | Page d'accueil |
-| `src/global/cursor.js` | Curseur étoile (normal / survol / clic) en mode difference | Toutes les pages |
-| `webflow/*.html` | Copies de référence des embeds qui restent dans Webflow (CSS + balisage du loader et du showreel) | — |
+| Fichier | Rôle |
+|---|---|
+| `src/core.js` | GSAP + ScrollTrigger + SplitText, scroll fluide Lenis, helpers |
+| `src/modules/intro.js` | Entrée de page : logotype lettre par lettre, accroche ligne par ligne, navigation, infos, vignette showreel ; parallax du logotype |
+| `src/modules/header.js` | En-tête masqué au scroll vers le bas, clair sur les sections sombres (`data-lz-dark`), ancres en scroll fluide, l'œil suit le curseur |
+| `src/modules/cursor.js` | Pastille « + VOIR » au survol des éléments `data-lz-cursor="Libellé"` |
+| `src/modules/projects.js` | Projets façon iverson.inc : titre collé, image qui monte, grandit et passe par-dessus ; parallax et zoom au survol |
+| `src/modules/services.js` | Bande sombre qui glisse vers le service survolé, nom en grand italique, description qui change |
+| `src/modules/reveals.js` | Apparitions par attributs (voir plus bas) |
+| `src/modules/footer.js` | Bandeau clients sans fin (scroll = accélère, glisser = élan), logotype géant |
+| `src/modules/gestures.js` | Sticker à décoller et lancer, boutons magnétiques |
+| `src/home.css` | États de départ, curseur, états actifs des services, survols |
 
-`dist/` contient les bundles générés : `home.js` / `home.min.js` et `global.js` / `global.min.js`.
+`dist/home.min.js` et `dist/home.min.css` sont générés par `npm run build`.
 
-## Dans Webflow
+## Dans Webflow (page d'accueil → Settings → Custom code)
 
-**Page d'accueil → Settings → Custom code → Before `</body>`**
+**Head**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@a5ffea3cacec246793f25ac42519ae0b23edc63f/dist/home.min.js"></script>
+<script>document.documentElement.classList.add('lz-js');setTimeout(function(){if(!window.LZ)document.documentElement.classList.add('lz-fallback')},3500);</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@<COMMIT>/dist/home.min.css">
 ```
 
-**Site settings → Custom code → Footer**
+**Before `</body>`**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@a5ffea3cacec246793f25ac42519ae0b23edc63f/dist/global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@<COMMIT>/dist/home.min.js"></script>
 ```
 
-Le loader a besoin de l'embed « Loader – The Lazy Dog » placé en haut du Body de la page d'accueil : il affiche le loader avant tout chargement de script (pas de flash de la page).
+La première ligne du head masque les éléments animés avant le chargement du script ; si le script ne
+répond pas en 3,5 s, tout redevient visible.
 
-## Modifier le code
+## Attributs
 
-1. Modifier les fichiers dans `src/`.
-2. `npm install` (une fois) puis `npm run build` pour régénérer `dist/`.
-3. Commit + push, puis figer la version : soit avec un tag (`git tag v1.0.1 && git push --tags`, ou une Release sur GitHub), soit en utilisant directement le hash du commit.
-4. Dans Webflow, remplacer la référence après `@` dans les deux liens (hash du commit ou `v1.0.1`), puis publier.
+- `data-lz-hero` : section du haut (gérée par `intro.js`).
+- `data-lz-lines` : texte révélé ligne par ligne. `data-lz-words` : texte qui s'allume mot à mot au scroll.
+- `data-lz-fade` : fondu + glissement. `data-lz-stagger` : enfants en cascade.
+- `data-lz-reveal` : photo révélée par un masque. `data-lz-rule` : filet tracé ; `data-lz-pop` (frère) apparaît ensuite.
+- `data-lz-project` : un bloc projet (`.lz-project__title` + `.lz-project__media`).
+- `data-lz-services` + `data-lz-service` (`data-desc`, `data-img` facultatif pour changer l'image), `data-lz-band`, `data-lz-svc-media`, `data-lz-svc-desc`.
+- `data-lz-cursor="Voir"` : pastille curseur. `data-lz-magnet` : bouton magnétique. `data-lz-sticker` : sticker à lancer.
+- `data-lz-dark` : section sombre (en-tête en clair). `data-lz-marquee` + `data-lz-track` : bandeau clients. `data-lz-bigword` : logotype du footer.
 
-Les liens actuels pointent sur le hash d'un commit : la version servie ne change jamais tant qu'on ne modifie pas le lien. On évite `@nom-de-branche` en production : jsDelivr met les branches en cache jusqu'à 12 h (purge possible via `https://purge.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@<branche>/dist/home.min.js`).
+Mouvement réduit (`prefers-reduced-motion`) : pas de scroll fluide, pas de déplacements, tout est affiché d'emblée.
 
-## Attributs utilisés dans Webflow
+## Modifier
 
-- Œil : `data-eye`, `data-eye-frames` (22), `data-eye-range` (distance en px pour l'image extrême), `data-eye-src` (sprite).
-- Showreel : `data-reel`, `data-reel-src` (vidéo), `data-reel-poster` (image d'attente).
-- Stickers (images dans `.tld-stickers`) : `data-sticker`, `data-x` (point de chute sur une largeur de 1440 px), `data-y` (position si « réduire les animations »), `data-w` (largeur en px à 1440), `data-rot` (rotation de départ). `data-scale` (taille), `data-gravity` (gravité), `data-bounce` (rebond), `data-push` (force de la souris) et `data-matter-src` sur `.tld-stickers` permettent de régler la physique et de changer l'URL de Matter.js.
-- Texte mot par mot : `data-words` sur un paragraphe (le gras `<strong>` est conservé) ; `data-words-delay` (ms entre deux mots, 55) et `data-words-duration` (ms par mot, 500) en option.
-- Parallax : `data-parallax="0.12"` sur un cadre `overflow: hidden` contenant une image (amplitude en fraction de la hauteur) ; `data-speeds="0,0.08,0,0.14,0.05"` sur une liste (une vitesse par enfant, en fraction de la hauteur d'écran) ou `data-speed` sur un élément. Désactivé sur mobile et si « réduire les animations ».
-- Showreel qui grandit : `data-grow` sur `.tld-reel`, réglages `data-grow-from` (350), `data-grow-to` (0.7) et `data-grow-ratio` (16/9).
-- Ancres douces : `data-snap` sur chaque section d'arrivée ; une section épinglée (projets) se scrolle normalement jusqu'à sa fin. Durée : `data-snap-duration` (1700 ms) sur `<body>`.
-- Section jaune : `data-build` (section), `data-build-bg` (fond), `data-words-wait` sur le texte, `data-hover-cat` + `data-image` sur chaque catégorie.
-- Projets : `data-projects` (+ `data-projects-step`, 0.8 écran par projet), `data-projects-pin`, `data-col` (colonnes, avec un enfant de remplissage).
-- Stickers à collectionner : `data-collect="id"` (+ variable CSS `--r` pour la rotation), `data-collect-bar` avec des `data-collect-slot="id"`, `data-collect-final` avec des `data-final="id"`. Le loader empile les mêmes stickers à l'étape 00.
-- Services : `data-services` (+ `data-services-step`, 0.5 écran par colonne, `data-video` par défaut), `data-services-pin`, `data-service` (+ `data-video`), `data-service-fill`, `data-service-label`.
-- Curseur : tout élément avec `data-cursor="hover"` déclenche l'état survol.
-
-## v4.0.0 (maquette 6 nov.)
-- **Loader** : pile de stickers plus lente, logo révélé ligne par ligne par un masque (bas → haut), lettres écartées puis imbriquées, l'œil disparaît en scale et réapparaît dans le header.
-- **Projets** (`works.js`) : au survol, le nom du projet (lu dans `.tld-work__title`, masqué) défile à l'infini dans l'image avec un filtre sombre ; `data-marquee-speed` (px/s) sur `.tld-work`. Parallax léger automatique dans `.tld-work__media`.
-- **Curseur projets** (global) : pastille jaune sur `.tld-work` ou `[data-cursor="projects"]`.
-- **Fond vers le noir** (`bg-fade.js`) : `[data-bg-dark="#0c1016"]` sur la section ; les sections autour doivent avoir un fond transparent.
-- **Scroll fluide** (global) : Lenis 1.3, accessible via `window.tldLenis` ; arrêté pendant le loader et l'écran final.
-- **Écran final** : les stickers s'empilent au centre (positions de la maquette « Stickers_OK »).
+1. Modifier `src/`, puis `npm install` (une fois) et `npm run build`.
+2. Commit + push, puis remplacer `<COMMIT>` par le nouveau hash dans les deux liens Webflow et publier.
+   On évite `@branche` en production (jsDelivr la garde en cache jusqu'à 12 h).
