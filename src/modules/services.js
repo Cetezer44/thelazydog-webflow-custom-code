@@ -80,7 +80,10 @@ export function services() {
   rows.forEach((r, i) => {
     if (fine) r.addEventListener('pointerenter', () => setActive(i));
     r.addEventListener('focus', () => setActive(i));
-    r.addEventListener('click', () => setActive(i));
+    r.addEventListener('click', (e) => { e.preventDefault(); setActive(i); });
+    r.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActive(i); }
+    });
   });
 
   window.addEventListener('resize', () => {
