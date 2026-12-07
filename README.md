@@ -17,7 +17,6 @@ les animations et les états que le Designer ne sait pas exprimer. Le tout est s
 | `src/modules/reveals.js` | Apparitions par attributs (voir plus bas) |
 | `src/modules/footer.js` | Bandeau clients sans fin (scroll = accélère, glisser = élan), logotype géant |
 | `src/modules/gestures.js` | Sticker à décoller et lancer, boutons magnétiques |
-| `src/modules/legacy.js` | Neutralise l'ancien code resté dans les réglages Webflow |
 | `src/home.css` | États de départ, curseur, états actifs des services, survols |
 
 `dist/home.min.js` et `dist/home.min.css` sont générés par `npm run build`.
@@ -34,9 +33,7 @@ n'a pas accès aux réglages « Custom code » de la page :
 Les deux liens pointent sur un hash de commit jsDelivr :
 `https://cdn.jsdelivr.net/gh/Cetezer44/thelazydog-webflow-custom-code@<COMMIT>/dist/home.min.css` (et `.js`).
 
-À supprimer à la main dans Webflow (ancien code, encore présent) : Page d'accueil → Settings → Custom code
-(Head **et** Before `</body>`), et Site settings → Custom code → Footer. En attendant, `legacy.js` neutralise
-l'ancien Lenis et les anciens curseurs, et `home.css` rétablit le fond de la maquette.
+Site Webflow : **The Lazy Dog - Version 2** (aucun ancien code, plus besoin de module de compatibilité).
 
 ## Attributs
 
