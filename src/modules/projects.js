@@ -45,7 +45,14 @@ export function projects() {
         scale: 0.92,
         opacity: 0.4,
         ease: 'none',
-        scrollTrigger: { trigger: media, start: 'top 55%', end: 'top 20%', scrub: true },
+        // Démarre quand l'image arrive juste sous le titre collé (top 22vh), finit quand elle le recouvre.
+        scrollTrigger: {
+          trigger: media,
+          start: () => 'top ' + (window.innerHeight * 0.22 + title.offsetHeight + 140) + 'px',
+          end: () => 'top ' + (window.innerHeight * 0.22 - 10) + 'px',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
       });
 
     if (!img) return;
